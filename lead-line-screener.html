@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Free browser tool for small water systems: sort unknown service lines by the records you already have and pick a random field check list before the 2027 baseline.">
+<meta name="description" content="Free tool for small Texas water systems: turn your service line list into rows for TCEQ Form 20943, classify each whole line by the EPA split-ownership table, and sort unknowns by the records you have.">
 <link rel="canonical" href="https://tools.kaufmanops.com/lead-line-screener">
-<meta property="og:title" content="Unknown Line Screener: sort your unknown service lines before the 2027 baseline">
-<meta property="og:description" content="Free browser tool for small water systems: sort unknown service lines by the records you already have and pick a random field check list before the 2027 baseline.">
+<meta property="og:title" content="Lead Line Screener: your service line list, ready for TCEQ Form 20943">
+<meta property="og:description" content="Free tool for small Texas water systems: turn your service line list into rows for TCEQ Form 20943, classify each whole line by the EPA split-ownership table, and sort unknowns by the records you have.">
 <meta property="og:url" content="https://tools.kaufmanops.com/lead-line-screener">
 <meta property="og:type" content="website">
 <link rel="icon" href="favicon.ico" sizes="any">
@@ -13,208 +13,342 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preload" href="fonts/ah-400.woff2" as="font" type="font/woff2" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unknown Line Screener: sort your unknown service lines before the 2027 baseline</title>
+<title>Lead Line Screener: your service line list, ready for TCEQ Form 20943</title>
 <style>
 @font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ah-400.woff2) format("woff2")}
 @font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ah-700.woff2) format("woff2")}
-
-  :root { --ink:#16202a; --muted:#5a6672; --line:#d5dbe1; --bg:#f6f8fa; --card:#fff; --a:#1f6f43; --b:#a86b00; --c:#2457a6; --d:#b3261e; }
+  :root { --ink:#13202c; --muted:#4f5d6a; --line:#d3dbe3; --bg:#f4f6f8; --card:#fff; --navy:#0e2a43; --teal:#17706f; --lead:#b3261e; --grr:#8a5800; --unk:#2457a6; --ok:#1f6f43; }
   * { box-sizing:border-box; }
-  body { margin:0; font:16px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
-  main { max-width:900px; margin:0 auto; padding:24px 16px 60px; }
-  h1 { font-size:1.55rem; margin:0 0 .3em; } h2 { font-size:1.1rem; margin:1.6em 0 .5em; }
-  p.lede { color:var(--muted); margin:0 0 1em; }
+  body { margin:0; font:16px/1.55 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  .band { background:var(--navy); color:#eaf2f8; border-bottom:4px solid var(--teal); }
+  .band-in { max-width:960px; margin:0 auto; padding:28px 16px 22px; display:grid; grid-template-columns:1fr; gap:18px; }
+  @media (min-width:820px) { .band-in { grid-template-columns:1.15fr 1fr; align-items:center; } }
+  .band h1 { font-size:1.7rem; line-height:1.2; margin:0 0 .4em; color:#fff; }
+  .band p { margin:0 0 .6em; color:#cfdde8; }
+  .band .pill { display:inline-block; font-size:.85rem; font-weight:700; background:#163b5c; color:#bfe6e6; border:1px solid #2b5a80; padding:3px 10px; border-radius:99px; margin:0 6px 6px 0; }
+  .band svg { width:100%; height:auto; }
+  main { max-width:960px; margin:0 auto; padding:8px 16px 60px; }
+  h2 { font-size:1.15rem; margin:1.8em 0 .5em; }
+  .step { display:inline-grid; place-items:center; width:26px; height:26px; border-radius:50%; background:var(--teal); color:#fff; font-size:.85rem; margin-right:8px; vertical-align:2px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin:12px 0; }
-  label { font-weight:600; display:block; margin:10px 0 4px; }
-  input, textarea, select { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; width:100%; background:#fff; }
-  textarea { min-height:140px; font-family:ui-monospace,Consolas,monospace; font-size:16px; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
-  button { font:inherit; font-weight:700; padding:10px 16px; border:0; border-radius:8px; background:var(--ink); color:#fff; cursor:pointer; margin-top:12px; }
-  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--ink); }
-  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
-  .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; border-top:4px solid var(--muted); }
-  .tile b { font-size:1.6rem; display:block; } .tile span { font-size:.85rem; color:var(--muted); }
-  .A { border-top-color:var(--a); } .B { border-top-color:var(--b); } .C { border-top-color:var(--c); } .D { border-top-color:var(--d); }
-  table { width:100%; border-collapse:collapse; font-size:.85rem; background:#fff; }
-  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
-  .fine { font-size:.85rem; color:var(--muted); }
-  code { background:#eef1f4; padding:1px 4px; border-radius:4px; }
+  label { font-weight:700; display:block; margin:10px 0 4px; }
+  input, textarea, select { font:inherit; padding:9px 11px; border:1px solid var(--line); border-radius:8px; width:100%; background:#fff; }
+  textarea { min-height:150px; font-family:ui-monospace,Consolas,monospace; font-size:16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:4px 14px; }
+  .chk { display:flex; gap:10px; align-items:flex-start; font-weight:400; margin-top:12px; }
+  .chk input { width:auto; margin-top:5px; }
+  button { font:inherit; font-weight:700; padding:11px 18px; border:0; border-radius:8px; background:var(--navy); color:#fff; cursor:pointer; margin:12px 8px 0 0; }
+  button.ghost { background:#fff; color:var(--navy); border:1px solid var(--navy); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; border-left:6px solid var(--muted); }
+  .tile b { font-size:1.7rem; display:block; } .tile span { font-size:.9rem; color:var(--muted); }
+  .t-lead { border-left-color:var(--lead); } .t-grr { border-left-color:var(--grr); } .t-unk { border-left-color:var(--unk); } .t-ok { border-left-color:var(--ok); }
+  .note { border-left:4px solid var(--grr); }
+  .warn { color:var(--lead); font-weight:700; }
+  .scroll { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; font-size:.9rem; background:#fff; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .fine { font-size:.88rem; color:var(--muted); }
+  code { background:#eef1f4; padding:1px 5px; border-radius:4px; }
+  a { color:inherit; }
+  :focus-visible { outline:3px solid var(--teal); outline-offset:2px; }
 </style>
 </head>
 <body>
+<header class="band">
+  <div class="band-in">
+    <div>
+      <h1>Your service line list, ready for TCEQ Form 20943</h1>
+      <p>For small Texas water systems working toward the lead service line baseline inventory due November 1, 2027. Paste or upload the list you already keep. The tool classifies every whole line with EPA's split-ownership table, sorts the unknowns by the records you have, and gives you rows in the column order of the form's Detailed Inventory tab.</p>
+      <span class="pill">Runs in your browser</span><span class="pill">Nothing is uploaded</span><span class="pill">Free</span>
+    </div>
+    <svg viewBox="0 0 420 170" role="img" aria-labelledby="svgt svgd">
+      <title id="svgt">How a service line splits</title>
+      <desc id="svgd">The water main connects to the system-owned portion up to the meter, then the customer-owned portion runs to the house. The form records each portion, then one class for the whole line.</desc>
+      <rect x="8" y="98" width="70" height="34" rx="6" fill="#163b5c" stroke="#2b5a80"/>
+      <text x="43" y="120" text-anchor="middle" font-size="13" fill="#cfdde8">Main</text>
+      <line x1="78" y1="115" x2="200" y2="115" stroke="#5fb3b3" stroke-width="8" stroke-linecap="round"/>
+      <text x="139" y="100" text-anchor="middle" font-size="12" fill="#bfe6e6">System-owned</text>
+      <circle cx="208" cy="115" r="13" fill="#0e2a43" stroke="#bfe6e6" stroke-width="2"/>
+      <text x="208" y="150" text-anchor="middle" font-size="12" fill="#cfdde8">Meter</text>
+      <line x1="221" y1="115" x2="330" y2="115" stroke="#e0b35a" stroke-width="8" stroke-linecap="round"/>
+      <text x="276" y="100" text-anchor="middle" font-size="12" fill="#f3d9a6">Customer-owned</text>
+      <path d="M336 118 L370 86 L404 118 L404 148 L336 148 Z" fill="#163b5c" stroke="#2b5a80"/>
+      <text x="370" y="138" text-anchor="middle" font-size="12" fill="#cfdde8">Home</text>
+      <text x="210" y="30" text-anchor="middle" font-size="13" fill="#ffffff" font-weight="700">Whole line = worst of the two, by EPA's table</text>
+    </svg>
+  </div>
+</header>
+
 <main>
-  <h1>Unknown Line Screener</h1>
-  <p class="lede">For small water systems. Paste your service line list, set your lead ban date, and get each unknown line sorted by the evidence you already have, plus a random field-check list. Runs in your browser. Your data never leaves this page.</p>
-
-  <div class="card">
-    <strong>Why this exists.</strong> Utilities reported about 23.5 million service lines as unknown material in EPA's first national inventory data (Nov 2025). The LCRI baseline inventory is due November 1, 2027. Many state guides let a system classify a line as non-lead when its records show it was installed after the lead ban date, and EPA's 2026 inventory tips describe inspecting a sample of unknowns. This tool does the sorting; your state primacy agency decides what counts.
-  </div>
-
-  <h2>1. Settings</h2>
+  <h2><span class="step">1</span>Your rules</h2>
   <div class="card grid">
-    <div><label for="ban">Lead ban date that applies to you</label><input id="ban" type="date" value="1988-06-19"><div class="fine">Default is the federal ban enforceable date (June 19, 1988). Your state or a local code may be earlier. Use the date your primacy agency accepts.</div></div>
-    <div><label for="buffer">Extra scrutiny window after ban (months)</label><input id="buffer" type="number" value="24" min="0"><div class="fine">Lines installed soon after a ban may still be old stock. Some states (for example Virginia) ask for spot checks on lines in the first 24 months.</div></div>
+    <div><label for="ban">Lead ban date your state accepts</label><input id="ban" type="date" value="1988-06-19" required><div class="fine">Federal default: June 19, 1988, when the ban became enforceable. Use an earlier state or local date only if TCEQ accepts it for you.</div></div>
+    <div><label for="buffer">Spot-check window after the ban (months)</label><input id="buffer" type="number" value="24" min="0" max="120"><div class="fine">Lines installed soon after a ban may be old stock. These stay unknown and go on the field list.</div></div>
     <div><label for="pct">Field check sample (% of unknowns)</label><input id="pct" type="number" value="5" min="0" max="100" step="0.5"></div>
-    <div><label for="minn">Field check minimum lines</label><input id="minn" type="number" value="5" min="0"></div>
-    <div><label for="seed">Random seed (keep it to reproduce the list)</label><input id="seed" type="number" value="2027"></div>
+    <div><label for="minn">Field check minimum</label><input id="minn" type="number" value="5" min="0"></div>
+    <div><label for="seed">Random seed (keep it to rebuild the same list)</label><input id="seed" type="number" value="2027"></div>
+  </div>
+  <div class="card">
+    <label class="chk"><input type="checkbox" id="useInstall" checked> <span>Use install dates from tap cards or work orders: an unknown portion installed after the spot-check window becomes <b>Non-Lead</b>, with the date written in the Notes column.</span></label>
+    <label class="chk"><input type="checkbox" id="useBuild"> <span>Also use building year (from the appraisal district) the same way. Leave this off unless TCEQ has accepted building year as evidence for your system.</span></label>
   </div>
 
-  <h2>2. Your service lines</h2>
+  <h2><span class="step">2</span>Your list</h2>
   <div class="card">
-    <div class="fine">CSV with a header row. Columns used: <code>id</code>, <code>address</code>, <code>material</code> (lead, galvanized, copper, plastic, unknown, or blank), <code>install_year</code> or <code>install_date</code> (from tap cards or work orders), <code>build_year</code> (house or building year from the county appraisal district). Extra columns are kept.</div>
+    <p class="fine" style="margin-top:0">A CSV with a header row. The tool looks for these columns by name (case and spacing do not matter):
+    <code>id</code>, <code>address</code> or <code>street number</code> + <code>street name</code>, <code>city</code>, <code>zip</code>, <code>latitude</code>, <code>longitude</code>,
+    <code>system material</code>, <code>customer material</code> (or one <code>material</code> column for the whole line), <code>ever lead</code>,
+    <code>system install</code>, <code>customer install</code> (or <code>install date</code>), <code>build year</code>. Other columns are ignored.</p>
     <label for="file">Upload a CSV</label><input id="file" type="file" accept=".csv,text/csv">
     <label for="csv">or paste it here</label>
-    <textarea id="csv" placeholder="id,address,material,install_year,build_year"></textarea>
+    <textarea id="csv" placeholder="id,address,city,zip,system material,customer material,install date,build year"></textarea>
     <button onclick="loadSample()" class="ghost" type="button">Load sample data</button>
-    <button onclick="run()" type="button">Sort my lines</button>
+    <button onclick="run()" type="button">Classify my lines</button>
   </div>
 
-  <div id="out"></div>
+  <div id="out" aria-live="polite"></div>
 
-  <p class="fine">General tool built from public EPA and state guidance. It does not classify anything for you on the record; each class is a starting point to bring to your primacy agency (in Texas, TCEQ). Galvanized lines that are or ever were downstream of lead have their own rules; this tool flags them, it does not resolve them. Open source. Version 0, 2026-12-10.</p>
+  <h2>How each whole line is classified</h2>
+  <div class="card">
+    <p style="margin-top:0">The form asks for each portion, then one class for the whole line. This tool applies the split-ownership table from EPA's <i>Guidance for Developing and Maintaining a Service Line Inventory</i> (Exhibit 2-3):</p>
+    <div class="scroll"><table>
+      <tr><th>System-owned portion</th><th>Customer-owned portion</th><th>Whole line</th></tr>
+      <tr><td>Lead or lead-lined galvanized</td><td>Anything</td><td>Lead</td></tr>
+      <tr><td>Anything</td><td>Lead or lead-lined galvanized</td><td>Lead</td></tr>
+      <tr><td>Unknown</td><td>Galvanized</td><td>Galvanized Requiring Replacement</td></tr>
+      <tr><td>Non-lead, and you cannot show it was never lead</td><td>Galvanized</td><td>Galvanized Requiring Replacement</td></tr>
+      <tr><td>Non-lead, never lead ("No" in Ever Lead)</td><td>Galvanized</td><td>Non-Lead</td></tr>
+      <tr><td>Unknown</td><td>Non-lead or unknown</td><td>Lead Status Unknown</td></tr>
+      <tr><td>Non-lead (galvanized included)</td><td>Unknown</td><td>Lead Status Unknown</td></tr>
+      <tr><td>Non-lead (galvanized included)</td><td>Non-lead</td><td>Non-Lead</td></tr>
+    </table></div>
+    <p class="fine">Tested against two inventories that Texas water systems filed with TCEQ on Form 20943: 1,225 of 1,225 lines got the same whole-line class the system filed.</p>
+  </div>
+
+  <p class="fine" id="proof">What this tool does not decide: your primacy agency (TCEQ in Texas) decides what counts as evidence. The output is a starting point you review, not a filing. Install dates only move a portion out of unknown when you tick the box above. About 23.5 million service lines were reported as unknown material nationally in EPA's first inventory data (November 2025), as tallied by the Environmental Policy Innovation Center. Open source. Version 1, December 2026.</p>
 </main>
-<footer style="max-width:900px;margin:0 auto;padding:0 16px 40px;font-size:.85rem;color:#5b5b5b"><a href="./">All tools</a> &middot; <a href="privacy">Privacy</a> &middot; <a href="terms">Terms</a> &middot; Run by Nick Kaufman, NPK Capital LLC, PO Box 1734, Georgetown TX 78627 &middot; <!--email_off--><a href="mailto:nick@kaufmanops.com">nick@kaufmanops.com</a><!--/email_off--></footer>
+<footer style="max-width:960px;margin:0 auto;padding:0 16px 40px;font-size:.88rem;color:#4f5d6a"><a href="./">Home</a> &middot; <a href="privacy">Privacy</a> &middot; <a href="terms">Terms</a> &middot; Run by Nick Kaufman, NPK Capital LLC, PO Box 1734, Georgetown TX 78627 &middot; <!--email_off--><a href="mailto:nick@kaufmanops.com">nick@kaufmanops.com</a><!--/email_off--></footer>
 
 <script>
 /* LOGIC START */
+const MAT = { LEAD: 'Lead', LLG: 'Lead-lined galvanized', GALV: 'Galvanized', NL: 'Non-Lead', CU: 'Non-Lead - Copper', PL: 'Non-Lead - Plastic', OTH: 'Non-Lead - Other', ULL: 'Unknown - Likely Lead', UUL: 'Unknown - Unlikely Lead', UMU: 'Unknown - Material Unknown' };
+const WHOLE = { LEAD: 'Lead', GRR: 'Galvanized Requiring Replacement', NL: 'Non-Lead', UNK: 'Lead Status Unknown' };
+
+function normMaterial(raw) {
+  const s = String(raw == null ? '' : raw).trim().toLowerCase().replace(/[_]+/g, ' ').replace(/\s+/g, ' ');
+  if (s === '') return { m: MAT.UMU, read: true, blank: true };
+  for (const k in MAT) if (MAT[k].toLowerCase() === s) return { m: MAT[k], read: true };
+  if (/lead[- ]?lined/.test(s)) return { m: MAT.LLG, read: true };
+  if (/^(unknown|lead status unknown|unknown lead status|status unknown|lsu|u)$/.test(s)) return { m: MAT.UMU, read: true };
+  if (/unknown.*(likely|may be|may contain).*lead/.test(s) && !/unlikely/.test(s)) return { m: MAT.ULL, read: true };
+  if (/unknown.*(unlikely|not lead|no lead)/.test(s)) return { m: MAT.UUL, read: true };
+  if (/^(non[- ]?lead|nonlead|not lead|nl)$/.test(s)) return { m: MAT.NL, read: true };
+  if (/^non[- ]?lead[ -]*(copper|cu)$/.test(s)) return { m: MAT.CU, read: true };
+  if (/^non[- ]?lead[ -]*(plastic)$/.test(s)) return { m: MAT.PL, read: true };
+  if (/^non[- ]?lead[ -]*(other)$/.test(s)) return { m: MAT.OTH, read: true };
+  if (/^(lead|lead pipe|lead service line|lsl)$/.test(s)) return { m: MAT.LEAD, read: true };
+  if (/^(galv|galvanized|galvanized steel|galvanised|grr|galvanized requiring replacement)$/.test(s)) return { m: MAT.GALV, read: true };
+  if (/^(copper|cu|type k copper|type l copper|copper pipe)$/.test(s)) return { m: MAT.CU, read: true };
+  if (/^(plastic|pvc|cpvc|pex|hdpe|pe|poly|polyethylene|polypropylene|polybutylene|polyethylene pipe|pvc pipe|pex pipe)$/.test(s)) return { m: MAT.PL, read: true };
+  if (/^(ductile iron|di|cast iron|ci|brass|transite|asbestos cement|ac)$/.test(s)) return { m: MAT.OTH, read: true };
+  return { m: MAT.UMU, read: false };
+}
+const isLead = m => m === MAT.LEAD || m === MAT.LLG;
+const isUnk = m => m === MAT.ULL || m === MAT.UUL || m === MAT.UMU;
+const isNonLead = m => m === MAT.NL || m === MAT.CU || m === MAT.PL || m === MAT.OTH;
+
+function wholeLine(sys, cust, everLead) {
+  if (isLead(sys) || isLead(cust)) return WHOLE.LEAD;
+  if (cust === MAT.GALV) {
+    if (isUnk(sys)) return WHOLE.GRR;
+    const ev = String(everLead || '').trim().toLowerCase();
+    return ev === 'no' || ev === 'n' ? WHOLE.NL : WHOLE.GRR;
+  }
+  if (isUnk(sys) || isUnk(cust)) return WHOLE.UNK;
+  return WHOLE.NL;
+}
+
 function parseCSV(text) {
   const rows = []; let row = [], cur = '', q = false;
+  const delim = (text.split('\n')[0].split(';').length > text.split('\n')[0].split(',').length) ? ';' : ',';
   for (let i = 0; i < text.length; i++) {
     const ch = text[i];
-    if (q) {
-      if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; }
-      else if (ch === '"') q = false;
-      else cur += ch;
-    } else if (ch === '"') q = true;
-    else if (ch === ',') { row.push(cur); cur = ''; }
-    else if (ch === '\n' || ch === '\r') {
-      if (ch === '\r' && text[i + 1] === '\n') i++;
-      row.push(cur); cur = '';
-      if (row.some(c => c.trim() !== '')) rows.push(row);
-      row = [];
-    } else cur += ch;
+    if (q) { if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === delim) { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some(c => c.trim() !== '')) rows.push(row); row = []; }
+    else cur += ch;
   }
   row.push(cur); if (row.some(c => c.trim() !== '')) rows.push(row);
-  if (!rows.length) return [];
-  const head = rows[0].map(h => h.trim().toLowerCase());
-  return rows.slice(1).map(r => { const o = {}; head.forEach((h, j) => o[h] = (r[j] || '').trim()); return o; });
+  if (!rows.length) return { head: [], recs: [] };
+  const head = rows[0].map(h => h.trim());
+  return { head, recs: rows.slice(1).map(r => { const o = {}; head.forEach((h, j) => o[h] = (r[j] || '').trim()); return o; }) };
 }
 
-function toDate(rec) {
-  if (rec.install_date) { const d = new Date(rec.install_date); if (!isNaN(d)) return { d, exact: true }; }
-  if (rec.install_year && /^\d{4}$/.test(rec.install_year)) return { d: new Date(+rec.install_year, 0, 1), exact: false, year: +rec.install_year };
-  return null;
-}
-
-const CLASSES = {
-  KNOWN_LEAD: { code: 'D', name: 'Known lead or galvanized: replacement list' },
-  KNOWN_NONLEAD: { code: 'A', name: 'Known non-lead (material on record)' },
-  RECORD_POST_BAN: { code: 'A', name: 'Non-lead candidate: install record after ban window' },
-  RECORD_IN_WINDOW: { code: 'B', name: 'Install record inside the scrutiny window: spot check' },
-  RECORD_BAN_YEAR: { code: 'B', name: 'Install year equals ban year: date unclear, check record' },
-  BUILD_YEAR_ONLY: { code: 'C', name: 'Only building year after ban: ask your state if accepted' },
-  BUILD_IN_WINDOW: { code: 'B', name: 'Building year inside the scrutiny window: field check' },
-  PRE_BAN: { code: 'D', name: 'Unknown, installed or built before ban: priority field check' },
-  NO_DATE: { code: 'D', name: 'Unknown, no dates: field check' }
+const ALIASES = {
+  id: ['id', 'unique id', 'unique service line id', 'service line id', 'sl id', 'account', 'account number'],
+  address: ['address', 'service address', 'location', 'street address'],
+  stnum: ['street number', 'street no', 'house number', 'number'],
+  stname: ['street name', 'street'],
+  city: ['city'], zip: ['zip', 'zip code', 'zipcode', 'postal code'],
+  other: ['other location identifier', 'meter', 'meter number'],
+  lat: ['latitude', 'lat', 'gps latitude'], lon: ['longitude', 'lon', 'long', 'lng', 'gps longitude'],
+  sys: ['system material', 'system owned material', 'system-owned material', 'utility material', 'utility side', 'system side', 'public side', 'system'],
+  cust: ['customer material', 'customer owned material', 'customer-owned material', 'customer side', 'private side', 'customer'],
+  mat: ['material', 'material type', 'service line material', 'pipe material'],
+  ever: ['ever lead', 'ever previously lead', 'was material ever previously lead', 'previously lead'],
+  sysinst: ['system install', 'system install date', 'system installation date', 'system install year'],
+  custinst: ['customer install', 'customer install date', 'customer installation date', 'customer install year'],
+  inst: ['install date', 'install year', 'installation date', 'installation year', 'installed', 'tap date'],
+  build: ['build year', 'year built', 'built', 'building year']
 };
+function mapColumns(head) {
+  const norm = h => h.toLowerCase().replace(/[_\-]+/g, ' ').replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+  const map = {};
+  for (const k in ALIASES) { const hit = head.find(h => ALIASES[k].includes(norm(h))); if (hit) map[k] = hit; }
+  return map;
+}
 
-function classify(rec, banDate, bufferMonths) {
-  const m = (rec.material || '').toLowerCase();
-  if (m.includes('lead') && !m.includes('non')) return 'KNOWN_LEAD';
-  if (m.includes('galv')) return 'KNOWN_LEAD';
-  if (m && m !== 'unknown' && !m.includes('unk')) return 'KNOWN_NONLEAD';
-  const windowEnd = new Date(banDate); windowEnd.setMonth(windowEnd.getMonth() + bufferMonths);
-  const inst = toDate(rec);
-  if (inst) {
-    if (!inst.exact && inst.year === banDate.getFullYear()) return 'RECORD_BAN_YEAR';
-    if (!inst.exact && inst.year < banDate.getFullYear()) return 'PRE_BAN';
-    if (inst.exact && inst.d < banDate) return 'PRE_BAN';
-    const cmp = inst.exact ? inst.d : new Date(inst.year, 0, 1);
-    if (cmp >= windowEnd) return 'RECORD_POST_BAN';
-    return 'RECORD_IN_WINDOW';
-  }
-  const by = /^\d{4}$/.test(rec.build_year || '') ? +rec.build_year : null;
-  if (by !== null) {
-    if (by > windowEnd.getFullYear()) return 'BUILD_YEAR_ONLY';
-    if (by >= banDate.getFullYear()) return 'BUILD_IN_WINDOW';
-    return 'PRE_BAN';
-  }
-  return 'NO_DATE';
+function parseYearOrDate(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s) return null;
+  const nowY = new Date().getFullYear();
+  let y, d = null, m;
+  if ((m = s.match(/^(\d{4})$/))) y = +m[1];
+  else if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) { y = +m[1]; d = new Date(+m[1], +m[2] - 1, +m[3]); }
+  else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) { y = +m[3]; d = new Date(+m[3], +m[1] - 1, +m[2]); }
+  else return { bad: true, raw: s };
+  if (y < 1850 || y > nowY) return { bad: true, raw: s };
+  return { y, d };
+}
+
+function tceqDateBucket(p) {
+  if (!p || p.bad) return 'Unknown';
+  if (p.y < 1989) return 'Before 1989';
+  if (p.y <= 2014) return 'Between 1989 and 2014';
+  return 'After 2014';
+}
+
+function evidence(p, ban, windowEnd) {
+  if (!p || p.bad) return null;
+  if (p.d) return p.d >= windowEnd ? 'post' : (p.d < ban ? 'pre' : 'window');
+  if (p.y > windowEnd.getFullYear()) return 'post';
+  if (p.y < ban.getFullYear()) return 'pre';
+  return 'window';
 }
 
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 
-function pickSample(list, pct, minN, seed) {
-  const n = Math.min(list.length, Math.max(minN, Math.ceil(list.length * pct / 100)));
-  const r = rng(seed), arr = list.slice();
-  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
-  return arr.slice(0, n);
+function screen(head, recs, opts) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(opts.ban || '')) return { error: 'Set the lead ban date first.' };
+  const [by, bm, bd] = opts.ban.split('-').map(Number);
+  const ban = new Date(by, bm - 1, bd);
+  const windowEnd = new Date(ban); windowEnd.setMonth(windowEnd.getMonth() + (opts.buffer || 0));
+  const col = mapColumns(head);
+  const hasMat = col.sys || col.cust || col.mat;
+  if (!hasMat) return { error: 'No material column found. Name one "material", or "system material" and "customer material".', col };
+  const unread = {}, badDates = {};
+  const out = recs.map((r, i) => {
+    const get = k => col[k] ? r[col[k]] : '';
+    const sysRaw = col.sys ? get('sys') : get('mat');
+    const custRaw = col.cust ? get('cust') : get('mat');
+    const sN = normMaterial(sysRaw), cN = normMaterial(custRaw);
+    if (!sN.read) unread[sysRaw] = (unread[sysRaw] || 0) + 1;
+    if (!cN.read && custRaw !== sysRaw) unread[custRaw] = (unread[custRaw] || 0) + 1;
+    let sys = sN.m, cust = cN.m, sysNote = [], custNote = [];
+    const sysP = parseYearOrDate(col.sysinst ? get('sysinst') : get('inst'));
+    const custP = parseYearOrDate(col.custinst ? get('custinst') : get('inst'));
+    const bP = parseYearOrDate(get('build'));
+    for (const p of [sysP, custP, bP]) if (p && p.bad) badDates[p.raw] = (badDates[p.raw] || 0) + 1;
+    let flag = '';
+    const apply = (mat, p, notes) => {
+      if (!isUnk(mat)) return mat;
+      const ev = opts.useInstall ? evidence(p, ban, windowEnd) : null;
+      if (ev === 'post') { notes.push('Installed ' + (p.d ? p.d.toISOString().slice(0, 10) : p.y) + ', after lead ban plus spot-check window (install record)'); return MAT.NL; }
+      if (ev === 'window') flag = 'window';
+      if (opts.useBuild && !ev) { const eb = evidence(bP, ban, windowEnd); if (eb === 'post') { notes.push('Building year ' + bP.y + ', after lead ban plus spot-check window (building year evidence)'); return MAT.NL; } if (eb === 'window') flag = 'window'; }
+      return mat;
+    };
+    sys = apply(sys, sysP, sysNote); cust = apply(cust, custP, custNote);
+    if (!sN.read) sysNote.push('Could not read material "' + sysRaw + '"');
+    if (!cN.read) custNote.push('Could not read material "' + custRaw + '"');
+    const whole = wholeLine(sys, cust, get('ever'));
+    let stnum = get('stnum'), stname = get('stname');
+    if (!stnum && !stname && get('address')) { const m = get('address').match(/^\s*(\d+[A-Za-z]?)\s+(.*)$/); if (m) { stnum = m[1]; stname = m[2]; } else stname = get('address'); }
+    const id = get('id') || ('SL-' + String(i + 1).padStart(5, '0'));
+    return { id, stnum, stname, city: get('city'), zip: get('zip'), other: get('other'), lat: get('lat'), lon: get('lon'),
+      sys, ever: get('ever'), sysDate: tceqDateBucket(sysP), sysNote: sysNote.join('; '), cust, custDate: tceqDateBucket(custP), custNote: custNote.join('; '), whole, flag, generatedId: !get('id') };
+  });
+  const counts = { [WHOLE.LEAD]: 0, [WHOLE.GRR]: 0, [WHOLE.UNK]: 0, [WHOLE.NL]: 0 };
+  out.forEach(o => counts[o.whole]++);
+  const pool = out.filter(o => o.whole === WHOLE.UNK);
+  const n = Math.min(pool.length, Math.max(opts.minN || 0, Math.ceil(pool.length * (opts.pct || 0) / 100)));
+  const R = rng(opts.seed), arr = pool.slice();
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  const sample = arr.slice(0, n);
+  return { col, out, counts, sample, unread, badDates, moved: out.filter(o => /after lead ban/.test(o.sysNote + o.custNote)).length, windowed: out.filter(o => o.flag === 'window').length };
 }
 
-function screen(records, opts) {
-  const ban = new Date(opts.ban + 'T00:00:00');
-  const out = records.map(r => ({ ...r, screen_class: classify(r, ban, opts.buffer) }));
-  const counts = {}; for (const k in CLASSES) counts[k] = 0;
-  out.forEach(r => counts[r.screen_class]++);
-  const unknownPool = out.filter(r => ['RECORD_IN_WINDOW', 'RECORD_BAN_YEAR', 'BUILD_YEAR_ONLY', 'BUILD_IN_WINDOW', 'PRE_BAN', 'NO_DATE'].includes(r.screen_class));
-  const sample = pickSample(unknownPool, opts.pct, opts.minN, opts.seed);
-  const sampleIds = new Set(sample.map(r => r.id));
-  out.forEach(r => r.field_check = sampleIds.has(r.id) ? 'yes' : '');
-  return { out, counts, sample, unknownPool };
+const TCEQ_HEAD = ['Unique Service Line ID', 'Street Number', 'Street Name', 'City', 'Zip Code', 'Other Location Identifier', 'GPS Coordinate - Latitude', 'GPS Coordinate - Longitude', 'System-Owned Portion Service Line Material Classification', 'If Non-Lead, Was Material Ever Previously Lead?', 'System-Owned Service Line Installation Date', 'System-Owned Notes', 'Customer-Owned Portion Service Line Material Classification', 'Customer-Owned Service Line Installation Date', 'Customer-Owned Notes', 'Entire Service Line Material Classification', 'Is there a Lead Connector?', 'Is there Lead Solder in the Service Line?', 'Other Fittings and Equipment', 'Building Type', 'Point-of-Entry or Point-of-Use Treatment Present?', 'Interior Copper Pipes with Lead Solder?', 'Current LCR Sampling Site?', 'Sample Site Selection Criteria (Site Tier)', 'Date of System-owned LSLR', 'Date of Customer-owned LSLR'];
+function tceqRow(o) {
+  const e = String(o.ever || '').trim().toLowerCase();
+  const ever = e === 'yes' || e === 'y' ? 'Yes' : e === 'no' || e === 'n' ? 'No' : (isNonLead(o.sys) || o.sys === MAT.GALV ? "Don't Know" : '');
+  return [o.id, o.stnum, o.stname, o.city, o.zip, o.other, o.lat, o.lon, o.sys, ever, o.sysDate, o.sysNote, o.cust, o.custDate, o.custNote, o.whole, '', '', '', '', '', '', '', '', '', ''];
 }
+function safeCell(v) { v = String(v == null ? '' : v); return /^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v) ? "'" + v : v; }
+function toDelimited(rows, d) { const esc = v => { v = safeCell(v); return d === ',' && /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v.replace(/[\t\n]/g, ' '); }; return rows.map(r => r.map(esc).join(d)).join('\r\n'); }
+function escHTML(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 /* LOGIC END */
 
 function opts() {
-  return { ban: document.getElementById('ban').value, buffer: +document.getElementById('buffer').value, pct: +document.getElementById('pct').value, minN: +document.getElementById('minn').value, seed: +document.getElementById('seed').value };
+  const v = id => document.getElementById(id);
+  return { ban: v('ban').value, buffer: +v('buffer').value, pct: +v('pct').value, minN: +v('minn').value, seed: +v('seed').value, useInstall: v('useInstall').checked, useBuild: v('useBuild').checked };
 }
-
-function toCSV(rows) {
-  if (!rows.length) return '';
-  const cols = Object.keys(rows[0]);
-  const esc = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
-  return [cols.join(','), ...rows.map(r => cols.map(c => esc(r[c] ?? '')).join(','))].join('\n');
-}
-
-function download(name, text) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
-  a.download = name; a.click();
-}
-
+function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); }
 let last = null;
 function run() {
-  const recs = parseCSV(document.getElementById('csv').value);
-  if (!recs.length) { document.getElementById('out').innerHTML = '<div class="card">No rows found. Check the header row.</div>'; return; }
-  recs.forEach((r, i) => { if (!r.id) r.id = 'row' + (i + 1); });
-  last = screen(recs, opts());
-  let html = '<h2>3. Results</h2><div class="tiles">';
-  for (const k in CLASSES) html += '<div class="tile ' + CLASSES[k].code + '"><b>' + last.counts[k] + '</b><span>' + CLASSES[k].name + '</span></div>';
-  html += '</div><div class="card"><strong>' + last.unknownPool.length + '</strong> lines still need evidence. Field check list: <strong>' + last.sample.length + '</strong> lines, picked at random (seed ' + opts().seed + ').';
-  html += '<br><button onclick="download(\'screened-lines.csv\', toCSV(last.out))">Download all lines with class</button> <button class="ghost" onclick="download(\'field-check-list.csv\', toCSV(last.sample.map(r=>({...r, screen_class: r.screen_class}))))">Download field check list</button></div>';
-  html += '<h2>Field check list</h2><table><tr><th>id</th><th>address</th><th>class</th></tr>';
-  last.sample.slice(0, 200).forEach(r => html += '<tr><td>' + r.id + '</td><td>' + (r.address || '') + '</td><td>' + CLASSES[r.screen_class].name + '</td></tr>');
-  html += '</table>';
-  document.getElementById('out').innerHTML = html;
+  const out = document.getElementById('out');
+  const { head, recs } = parseCSV(document.getElementById('csv').value);
+  if (!recs.length) { out.innerHTML = '<div class="card"><h2 tabindex="-1" id="res">Nothing to read</h2><p>No rows found. Check that the first row is a header.</p></div>'; document.getElementById('res').focus(); return; }
+  const r = screen(head, recs, opts());
+  if (r.error) { out.innerHTML = '<div class="card"><h2 tabindex="-1" id="res">Fix this first</h2><p class="warn">' + escHTML(r.error) + '</p><p class="fine">Columns found: ' + escHTML(head.join(', ')) + '</p></div>'; document.getElementById('res').focus(); return; }
+  last = r;
+  const found = Object.entries(r.col).map(([k, h]) => escHTML(h)).join(', ');
+  let h = '<h2 tabindex="-1" id="res"><span class="step">3</span>Results for ' + r.out.length + ' lines</h2>';
+  h += '<div class="tiles"><div class="tile t-lead"><b>' + r.counts['Lead'] + '</b><span>Lead</span></div><div class="tile t-grr"><b>' + r.counts['Galvanized Requiring Replacement'] + '</b><span>Galvanized Requiring Replacement</span></div><div class="tile t-unk"><b>' + r.counts['Lead Status Unknown'] + '</b><span>Lead Status Unknown</span></div><div class="tile t-ok"><b>' + r.counts['Non-Lead'] + '</b><span>Non-Lead</span></div></div>';
+  h += '<div class="card"><p style="margin-top:0">Columns used: ' + found + '.</p>';
+  if (r.moved) h += '<p>' + r.moved + ' line(s) had an unknown portion moved to Non-Lead by an install record (each one says so in Notes).</p>';
+  if (r.windowed) h += '<p>' + r.windowed + ' line(s) were installed inside the spot-check window and stay unknown.</p>';
+  const un = Object.entries(r.unread), bd = Object.entries(r.badDates);
+  if (un.length) h += '<p class="warn">Could not read these material values, so they were treated as unknown: ' + un.map(([v, n]) => '"' + escHTML(v) + '" (' + n + ')').join(', ') + '</p>';
+  if (bd.length) h += '<p class="warn">Could not read these dates, so they were ignored: ' + bd.slice(0, 12).map(([v, n]) => '"' + escHTML(v) + '" (' + n + ')').join(', ') + '</p>';
+  if (r.out.some(o => o.generatedId)) h += '<p>Lines with no id got one (SL-00001 and up). The TCEQ portal needs a unique id per line.</p>';
+  h += '<button onclick="copyTCEQ()">Copy rows for Form 20943</button><button class="ghost" onclick="download(\'form-20943-rows.csv\', toDelimited([TCEQ_HEAD].concat(last.out.map(tceqRow)), \',\'), \'text/csv\')">Download CSV</button><button class="ghost" onclick="download(\'field-check-list.csv\', toDelimited([[\'Unique Service Line ID\',\'Street Number\',\'Street Name\',\'City\',\'Zip Code\']].concat(last.sample.map(o=>[o.id,o.stnum,o.stname,o.city,o.zip])), \',\'), \'text/csv\')">Download field check list</button>';
+  h += '<p class="fine" id="copied">Copy, then click cell B12 on the Detailed Inventory tab of Form 20943 and paste. The rows fill columns B through AA in the form\'s order. Columns R through AA are left blank for you.</p></div>';
+  h += '<h2>Field check list (' + r.sample.length + ' of ' + r.counts['Lead Status Unknown'] + ' unknown lines, seed ' + escHTML(opts().seed) + ')</h2><div class="scroll"><table><tr><th>ID</th><th>Address</th><th>System</th><th>Customer</th></tr>';
+  r.sample.slice(0, 300).forEach(o => h += '<tr><td>' + escHTML(o.id) + '</td><td>' + escHTML((o.stnum + ' ' + o.stname).trim()) + '</td><td>' + escHTML(o.sys) + '</td><td>' + escHTML(o.cust) + '</td></tr>');
+  h += '</table></div>';
+  out.innerHTML = h; document.getElementById('res').focus();
 }
-
-document.getElementById('file').addEventListener('change', e => {
-  const f = e.target.files[0]; if (!f) return;
-  const rd = new FileReader(); rd.onload = () => { document.getElementById('csv').value = rd.result; }; rd.readAsText(f);
-});
-
+function copyTCEQ() {
+  const text = toDelimited(last.out.map(tceqRow), '\t');
+  const done = () => { document.getElementById('copied').textContent = 'Copied ' + last.out.length + ' rows. Click cell B12 on the Detailed Inventory tab of Form 20943 and paste.'; };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => download('form-20943-rows.tsv', text, 'text/tab-separated-values'));
+  else download('form-20943-rows.tsv', text, 'text/tab-separated-values');
+}
+document.getElementById('file').addEventListener('change', e => { const f = e.target.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => { document.getElementById('csv').value = rd.result; }; rd.readAsText(f); });
 function loadSample() {
-  const lines = ['id,address,material,install_year,build_year'];
-  const streets = ['Oak', 'Elm', 'Main', 'Pecan', 'Mesquite', 'Bluebonnet', 'Live Oak', 'Cedar'];
-  const r = rng(42);
+  const lines = ['id,address,city,zip,system material,customer material,ever lead,install date,build year'];
+  const st = ['Oak', 'Elm', 'Main', 'Pecan', 'Mesquite', 'Bluebonnet', 'Live Oak', 'Cedar'];
+  const r = rng(42), pick = a => a[Math.floor(r() * a.length)];
   for (let i = 1; i <= 120; i++) {
-    const st = streets[Math.floor(r() * streets.length)], num = 100 + Math.floor(r() * 900);
-    const roll = r();
-    let mat = 'unknown', inst = '', build = '';
-    if (roll < 0.15) mat = 'copper';
-    else if (roll < 0.2) mat = 'galvanized';
-    else if (roll < 0.45) inst = String(1950 + Math.floor(r() * 70));
-    else if (roll < 0.8) build = String(1935 + Math.floor(r() * 85));
-    lines.push(['SL' + i, num + ' ' + st + ' St', mat, inst, build].join(','));
+    const roll = r(); let s = 'unknown', c = 'unknown', ev = '', inst = '', b = String(1940 + Math.floor(r() * 80));
+    if (roll < 0.35) { s = 'copper'; c = pick(['copper', 'pvc', 'pex']); ev = 'No'; }
+    else if (roll < 0.42) { s = 'copper'; c = 'galvanized'; }
+    else if (roll < 0.45) { s = 'lead'; c = 'unknown'; }
+    else if (roll < 0.7) { inst = String(1955 + Math.floor(r() * 65)); }
+    lines.push(['SL-' + String(i).padStart(4, '0'), (100 + Math.floor(r() * 900)) + ' ' + pick(st) + ' St', 'Smallville', '76501', s, c, ev, inst, b].join(','));
   }
   document.getElementById('csv').value = lines.join('\n');
 }

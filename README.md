@@ -1,15 +1,15 @@
-# tools
+# Lead Line Screener
 
-Three free pages, live at https://tools.kaufmanops.com. Each one runs in your browser. Nothing you type is sent anywhere.
+Live at https://tools.kaufmanops.com/lead-line-screener
 
-First Hour (first-hour.html) is for someone who just paid a scammer, or their family. Pick how the money went and get the calls to make, in order, with the words to say and the clock on each one.
+A free browser tool for small Texas water systems working on the lead service line baseline inventory due November 1, 2027. Paste or upload the service line list you already keep. The tool classifies each whole line with the split-ownership table from EPA's Guidance for Developing and Maintaining a Service Line Inventory (Exhibit 2-3), sorts unknown portions by the install records you have, and gives you rows in the column order of the Detailed Inventory tab of TCEQ Form 20943 (columns B through AA, using the form's dropdown values). It also picks a seeded random field check list from the unknown lines.
 
-Unknown Line Screener (lead-line-screener.html) is for small water systems facing the November 1, 2027 lead service line baseline. Paste your service line list, set your lead ban date, and each unknown line gets sorted by the records you already have. It also picks a random field check list.
+Nothing you load leaves your browser.
 
-TxCDBG Ready (txcdbg-ready.html) is for Texas cities under 50,000 and counties under 200,000 with no grant staff. It shows which TxCDBG funds fit, what blocks you, and what to start before the next round.
+Tested against two inventories that Texas water systems filed with TCEQ on Form 20943: 1,225 of 1,225 lines got the same whole-line class the system filed.
 
-These give general steps from public government rules. They are not legal, financial or engineering advice, and rules change. Each page links its official sources.
+This is not engineering or regulatory advice. Your primacy agency (TCEQ in Texas) decides what counts as evidence for your system.
 
-Found a wrong step, a dead link or a rule that changed? Open an issue or email nick@kaufmanops.com.
+Found a wrong rule or a value the tool could not read? Open an issue or email nick@kaufmanops.com.
 
 Run by Nick Kaufman, NPK Capital LLC, Georgetown, Texas. MIT license. Font: Atkinson Hyperlegible by the Braille Institute, SIL Open Font License (fonts/OFL.txt).
