@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="description" content="Free tool for small Texas water systems: turn your service line list into rows for TCEQ Form 20943, classify each whole line by the EPA split-ownership table, and sort unknowns by the records you have.">
+<meta name="description" content="Free tool for small Texas water systems: turn your service line list into rows for TCEQ Form 20943 and the SWIFT batch upload, classify each whole line by the EPA split-ownership table, and sort unknowns by your records.">
 <link rel="canonical" href="https://tools.kaufmanops.com/lead-line-screener">
 <meta property="og:title" content="Lead Line Screener: your service line list, ready for TCEQ Form 20943">
 <meta property="og:description" content="Free tool for small Texas water systems: turn your service line list into rows for TCEQ Form 20943, classify each whole line by the EPA split-ownership table, and sort unknowns by the records you have.">
@@ -59,8 +59,8 @@
   <div class="band-in">
     <div>
       <h1>Your service line list, ready for TCEQ Form 20943</h1>
-      <p>For small Texas water systems working toward the lead service line baseline inventory due November 1, 2027. Paste or upload the list you already keep. The tool classifies every whole line with EPA's split-ownership table, sorts the unknowns by the records you have, and gives you rows in the column order of the form's Detailed Inventory tab.</p>
-      <span class="pill">Runs in your browser</span><span class="pill">Nothing is uploaded</span><span class="pill">Free</span>
+      <p>For small Texas water systems keeping their lead service line inventory current. Paste or upload the list you already keep. The tool classifies every whole line with EPA's split-ownership table, sorts the unknowns by the records you have, and gives you rows in TCEQ's inventory column layout: the Detailed Inventory of Form 20943, whose columns TCEQ's SWIFT portal batch upload template keeps.</p>
+      <span class="pill">Runs in your browser</span><span class="pill">Nothing is uploaded</span><span class="pill">Free</span><span class="pill">Not made or endorsed by TCEQ or EPA</span>
     </div>
     <svg viewBox="0 0 420 170" role="img" aria-labelledby="svgt svgd">
       <title id="svgt">How a service line splits</title>
@@ -85,13 +85,14 @@
   <div class="card grid">
     <div><label for="ban">Lead ban date your state accepts</label><input id="ban" type="date" value="1988-06-19" required><div class="fine">Federal default: June 19, 1988, when the ban became enforceable. Use an earlier state or local date only if TCEQ accepts it for you.</div></div>
     <div><label for="buffer">Spot-check window after the ban (months)</label><input id="buffer" type="number" value="24" min="0" max="120"><div class="fine">Lines installed soon after a ban may be old stock. These stay unknown and go on the field list.</div></div>
-    <div><label for="pct">Field check sample (% of unknowns)</label><input id="pct" type="number" value="5" min="0" max="100" step="0.5"></div>
-    <div><label for="minn">Field check minimum</label><input id="minn" type="number" value="5" min="0"></div>
+    <div><label for="pct">Spot-check list (% of unknowns)</label><input id="pct" type="number" value="5" min="0" max="100" step="0.5"></div>
+    <div><label for="minn">Spot-check minimum</label><input id="minn" type="number" value="5" min="0"></div>
     <div><label for="seed">Random seed (keep it to rebuild the same list)</label><input id="seed" type="number" value="2027"></div>
   </div>
   <div class="card">
     <label class="chk"><input type="checkbox" id="useInstall" checked> <span>Use install dates from tap cards or work orders: an unknown portion installed after the spot-check window becomes <b>Non-Lead</b>, with the date written in the Notes column.</span></label>
-    <label class="chk"><input type="checkbox" id="useBuild"> <span>Also use building year (from the appraisal district) the same way. Leave this off unless TCEQ has accepted building year as evidence for your system.</span></label>
+    <label class="chk"><input type="checkbox" id="sharedBoth"> <span>My list has one install date per line (not one per portion). Apply it to the customer portion too. Off by default, because tap cards usually date only the system side.</span></label>
+    <label class="chk"><input type="checkbox" id="useBuild"> <span>Also use building year (from the appraisal district) the same way. Turn this on only if you will document building year as your evidence source.</span></label>
   </div>
 
   <h2><span class="step">2</span>Your list</h2>
@@ -119,21 +120,24 @@
       <tr><td>Unknown</td><td>Galvanized</td><td>Galvanized Requiring Replacement</td></tr>
       <tr><td>Non-lead, and you cannot show it was never lead</td><td>Galvanized</td><td>Galvanized Requiring Replacement</td></tr>
       <tr><td>Non-lead, never lead ("No" in Ever Lead)</td><td>Galvanized</td><td>Non-Lead</td></tr>
-      <tr><td>Unknown</td><td>Non-lead or unknown</td><td>Lead Status Unknown</td></tr>
-      <tr><td>Non-lead (galvanized included)</td><td>Unknown</td><td>Lead Status Unknown</td></tr>
+      <tr><td>Unknown</td><td>Non-lead or unknown</td><td>Unknown</td></tr>
+      <tr><td>Non-lead (galvanized included)</td><td>Unknown</td><td>Unknown</td></tr>
       <tr><td>Non-lead (galvanized included)</td><td>Non-lead</td><td>Non-Lead</td></tr>
     </table></div>
-    <p class="fine">Tested against two inventories that Texas water systems filed with TCEQ on Form 20943: 1,225 of 1,225 lines got the same whole-line class the system filed.</p>
+    <p class="fine">Tested against two inventories filed with TCEQ on Form 20943, Harris County WCID #50 (TX1010241) and North West Harris County MUD 24 (TX1012071): 1,225 of 1,225 lines got the same whole-line class the system filed.</p>
   </div>
 
-  <p class="fine" id="proof">What this tool does not decide: your primacy agency (TCEQ in Texas) decides what counts as evidence. The output is a starting point you review, not a filing. Install dates only move a portion out of unknown when you tick the box above. About 23.5 million service lines were reported as unknown material nationally in EPA's first inventory data (November 2025), as tallied by the Environmental Policy Innovation Center. Open source. Version 1, December 2026.</p>
+  <h2>Sources and what changes in 2027</h2>
+  <div class="card"><p style="margin-top:0">TCEQ requires all service line inventory submissions and updates through the SWIFT Submittals portal. TCEQ does not take a Form 20943 file as is: its SWIFT FAQ says to copy the Detailed Inventory columns, one by one, into the batch upload template from the portal, and its batch upload steps say the columns did not change. So these rows still fit. If you still keep a Form 20943 workbook, paste at cell B12 as shown above. The Lead and Copper Rule Improvements require a Baseline Inventory by November 1, 2027. TCEQ says its Baseline Inventory template will come in the SWIFT portal and has not posted it yet, and the baseline also asks about lead connectors. When that template is out, this tool will follow it.</p>
+  <p class="fine">Read the sources: <a href="https://www.tceq.texas.gov/drinkingwater/chemicals/lcrr">TCEQ lead and copper rule page</a> &middot; <a href="https://www.tceq.texas.gov/downloads/drinking-water/lead-copper/lsli-portal-batch-upload-step-by-step.pdf">TCEQ batch upload steps</a> &middot; <a href="https://www.epa.gov/ground-water-and-drinking-water/revised-lead-and-copper-rule">EPA lead and copper rule</a> &middot; <a href="https://www.ecfr.gov/current/title-40/chapter-I/subchapter-D/part-141/subpart-I/section-141.84">40 CFR 141.84</a></p></div>
+  <p class="fine" id="proof">What this tool does not decide: your primacy agency (TCEQ in Texas) decides what counts as evidence. The output is a starting point you review, not a filing. Install dates only move a portion out of unknown when you tick the box above. About 23.5 million service lines were reported as unknown material nationally in EPA's first inventory data (November 2025), as tallied by the Environmental Policy Innovation Center. Open source. Version 1.1, December 2026.</p>
 </main>
 <footer style="max-width:960px;margin:0 auto;padding:0 16px 40px;font-size:.88rem;color:#4f5d6a"><a href="./">Home</a> &middot; <a href="privacy">Privacy</a> &middot; <a href="terms">Terms</a> &middot; Run by Nick Kaufman, NPK Capital LLC, PO Box 1734, Georgetown TX 78627 &middot; <!--email_off--><a href="mailto:nick@kaufmanops.com">nick@kaufmanops.com</a><!--/email_off--></footer>
 
 <script>
 /* LOGIC START */
 const MAT = { LEAD: 'Lead', LLG: 'Lead-lined galvanized', GALV: 'Galvanized', NL: 'Non-Lead', CU: 'Non-Lead - Copper', PL: 'Non-Lead - Plastic', OTH: 'Non-Lead - Other', ULL: 'Unknown - Likely Lead', UUL: 'Unknown - Unlikely Lead', UMU: 'Unknown - Material Unknown' };
-const WHOLE = { LEAD: 'Lead', GRR: 'Galvanized Requiring Replacement', NL: 'Non-Lead', UNK: 'Lead Status Unknown' };
+const WHOLE = { LEAD: 'Lead', GRR: 'Galvanized Requiring Replacement', NL: 'Non-Lead', UNK: 'Unknown' };
 
 function normMaterial(raw) {
   const s = String(raw == null ? '' : raw).trim().toLowerCase().replace(/[_]+/g, ' ').replace(/\s+/g, ' ');
@@ -216,8 +220,8 @@ function parseYearOrDate(raw) {
   const nowY = new Date().getFullYear();
   let y, d = null, m;
   if ((m = s.match(/^(\d{4})$/))) y = +m[1];
-  else if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/))) { y = +m[1]; d = new Date(+m[1], +m[2] - 1, +m[3]); }
-  else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) { y = +m[3]; d = new Date(+m[3], +m[1] - 1, +m[2]); }
+  else if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) { y = +m[1]; d = new Date(+m[1], +m[2] - 1, +m[3]); if (d.getMonth() !== +m[2] - 1 || d.getDate() !== +m[3]) return { bad: true, raw: s }; }
+  else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) { y = +m[3]; d = new Date(+m[3], +m[1] - 1, +m[2]); if (d.getMonth() !== +m[1] - 1 || d.getDate() !== +m[2]) return { bad: true, raw: s }; }
   else return { bad: true, raw: s };
   if (y < 1850 || y > nowY) return { bad: true, raw: s };
   return { y, d };
@@ -232,8 +236,8 @@ function tceqDateBucket(p) {
 
 function evidence(p, ban, windowEnd) {
   if (!p || p.bad) return null;
-  if (p.d) return p.d >= windowEnd ? 'post' : (p.d < ban ? 'pre' : 'window');
-  if (p.y > windowEnd.getFullYear()) return 'post';
+  if (p.d) return (p.d >= windowEnd && p.d > ban) ? 'post' : (p.d <= ban ? 'pre' : 'window');
+  if (p.y > windowEnd.getFullYear() && p.y > ban.getFullYear()) return 'post';
   if (p.y < ban.getFullYear()) return 'pre';
   return 'window';
 }
@@ -244,11 +248,11 @@ function screen(head, recs, opts) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(opts.ban || '')) return { error: 'Set the lead ban date first.' };
   const [by, bm, bd] = opts.ban.split('-').map(Number);
   const ban = new Date(by, bm - 1, bd);
-  const windowEnd = new Date(ban); windowEnd.setMonth(windowEnd.getMonth() + (opts.buffer || 0));
+  const windowEnd = new Date(ban); windowEnd.setMonth(windowEnd.getMonth() + Math.max(0, Math.min(120, opts.buffer || 0)));
   const col = mapColumns(head);
   const hasMat = col.sys || col.cust || col.mat;
   if (!hasMat) return { error: 'No material column found. Name one "material", or "system material" and "customer material".', col };
-  const unread = {}, badDates = {};
+  const unread = {}, badDates = {}, unreadEver = {};
   const out = recs.map((r, i) => {
     const get = k => col[k] ? r[col[k]] : '';
     const sysRaw = col.sys ? get('sys') : get('mat');
@@ -258,7 +262,7 @@ function screen(head, recs, opts) {
     if (!cN.read && custRaw !== sysRaw) unread[custRaw] = (unread[custRaw] || 0) + 1;
     let sys = sN.m, cust = cN.m, sysNote = [], custNote = [];
     const sysP = parseYearOrDate(col.sysinst ? get('sysinst') : get('inst'));
-    const custP = parseYearOrDate(col.custinst ? get('custinst') : get('inst'));
+    const custP = parseYearOrDate(col.custinst ? get('custinst') : (opts.sharedBoth ? get('inst') : ''));
     const bP = parseYearOrDate(get('build'));
     for (const p of [sysP, custP, bP]) if (p && p.bad) badDates[p.raw] = (badDates[p.raw] || 0) + 1;
     let flag = '';
@@ -271,6 +275,11 @@ function screen(head, recs, opts) {
       return mat;
     };
     sys = apply(sys, sysP, sysNote); cust = apply(cust, custP, custNote);
+    if (/requiring replacement|^grr$/i.test(String(sysRaw).trim())) sysNote.push('Entered as galvanized requiring replacement; recorded as Galvanized, check this line');
+    if (/requiring replacement|^grr$/i.test(String(custRaw).trim())) custNote.push('Entered as galvanized requiring replacement; recorded as Galvanized');
+    if (sys === MAT.OTH && sN.read && String(sysRaw).trim().toLowerCase() !== 'non-lead - other') sysNote.push('Material: ' + String(sysRaw).trim());
+    if (cust === MAT.OTH && cN.read && String(custRaw).trim().toLowerCase() !== 'non-lead - other') custNote.push('Material: ' + String(custRaw).trim());
+    const evRaw = String(get('ever')).trim(); if (evRaw && !/^(yes|no|y|n|don'?t know|unknown)$/i.test(evRaw)) unreadEver[evRaw] = (unreadEver[evRaw] || 0) + 1;
     if (!sN.read) sysNote.push('Could not read material "' + sysRaw + '"');
     if (!cN.read) custNote.push('Could not read material "' + custRaw + '"');
     const whole = wholeLine(sys, cust, get('ever'));
@@ -287,10 +296,12 @@ function screen(head, recs, opts) {
   const R = rng(opts.seed), arr = pool.slice();
   for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(R() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
   const sample = arr.slice(0, n);
-  return { col, out, counts, sample, unread, badDates, moved: out.filter(o => /after lead ban/.test(o.sysNote + o.custNote)).length, windowed: out.filter(o => o.flag === 'window').length };
+  const ids = {}; out.forEach(o => ids[o.id] = (ids[o.id] || 0) + 1); const dupIds = Object.keys(ids).filter(k => ids[k] > 1);
+  return { col, out, counts, sample, unread, badDates, unreadEver, dupIds, tooMany: out.length > 9998, moved: out.filter(o => /after lead ban/.test(o.sysNote + o.custNote)).length, windowed: out.filter(o => o.flag === 'window').length };
 }
 
 const TCEQ_HEAD = ['Unique Service Line ID', 'Street Number', 'Street Name', 'City', 'Zip Code', 'Other Location Identifier', 'GPS Coordinate - Latitude', 'GPS Coordinate - Longitude', 'System-Owned Portion Service Line Material Classification', 'If Non-Lead, Was Material Ever Previously Lead?', 'System-Owned Service Line Installation Date', 'System-Owned Notes', 'Customer-Owned Portion Service Line Material Classification', 'Customer-Owned Service Line Installation Date', 'Customer-Owned Notes', 'Entire Service Line Material Classification', 'Is there a Lead Connector?', 'Is there Lead Solder in the Service Line?', 'Other Fittings and Equipment', 'Building Type', 'Point-of-Entry or Point-of-Use Treatment Present?', 'Interior Copper Pipes with Lead Solder?', 'Current LCR Sampling Site?', 'Sample Site Selection Criteria (Site Tier)', 'Date of System-owned LSLR', 'Date of Customer-owned LSLR'];
+function tceqRowBP(o) { return tceqRow(o).slice(0, 15); }
 function tceqRow(o) {
   const e = String(o.ever || '').trim().toLowerCase();
   const ever = e === 'yes' || e === 'y' ? 'Yes' : e === 'no' || e === 'n' ? 'No' : (isNonLead(o.sys) || o.sys === MAT.GALV ? "Don't Know" : '');
@@ -303,7 +314,7 @@ function escHTML(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
 
 function opts() {
   const v = id => document.getElementById(id);
-  return { ban: v('ban').value, buffer: +v('buffer').value, pct: +v('pct').value, minN: +v('minn').value, seed: +v('seed').value, useInstall: v('useInstall').checked, useBuild: v('useBuild').checked };
+  return { ban: v('ban').value, buffer: +v('buffer').value, pct: +v('pct').value, minN: +v('minn').value, seed: +v('seed').value, useInstall: v('useInstall').checked, useBuild: v('useBuild').checked, sharedBoth: v('sharedBoth').checked };
 }
 function download(name, text, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); }
 let last = null;
@@ -316,24 +327,27 @@ function run() {
   last = r;
   const found = Object.entries(r.col).map(([k, h]) => escHTML(h)).join(', ');
   let h = '<h2 tabindex="-1" id="res"><span class="step">3</span>Results for ' + r.out.length + ' lines</h2>';
-  h += '<div class="tiles"><div class="tile t-lead"><b>' + r.counts['Lead'] + '</b><span>Lead</span></div><div class="tile t-grr"><b>' + r.counts['Galvanized Requiring Replacement'] + '</b><span>Galvanized Requiring Replacement</span></div><div class="tile t-unk"><b>' + r.counts['Lead Status Unknown'] + '</b><span>Lead Status Unknown</span></div><div class="tile t-ok"><b>' + r.counts['Non-Lead'] + '</b><span>Non-Lead</span></div></div>';
+  h += '<div class="tiles"><div class="tile t-lead"><b>' + r.counts['Lead'] + '</b><span>Lead</span></div><div class="tile t-grr"><b>' + r.counts['Galvanized Requiring Replacement'] + '</b><span>Galvanized Requiring Replacement</span></div><div class="tile t-unk"><b>' + r.counts['Unknown'] + '</b><span>Unknown (lead status unknown)</span></div><div class="tile t-ok"><b>' + r.counts['Non-Lead'] + '</b><span>Non-Lead</span></div></div>';
   h += '<div class="card"><p style="margin-top:0">Columns used: ' + found + '.</p>';
   if (r.moved) h += '<p>' + r.moved + ' line(s) had an unknown portion moved to Non-Lead by an install record (each one says so in Notes).</p>';
   if (r.windowed) h += '<p>' + r.windowed + ' line(s) were installed inside the spot-check window and stay unknown.</p>';
   const un = Object.entries(r.unread), bd = Object.entries(r.badDates);
   if (un.length) h += '<p class="warn">Could not read these material values, so they were treated as unknown: ' + un.map(([v, n]) => '"' + escHTML(v) + '" (' + n + ')').join(', ') + '</p>';
   if (bd.length) h += '<p class="warn">Could not read these dates, so they were ignored: ' + bd.slice(0, 12).map(([v, n]) => '"' + escHTML(v) + '" (' + n + ')').join(', ') + '</p>';
+  const ue = Object.entries(r.unreadEver); if (ue.length) h += '<p class="warn">Could not read these Ever Lead values, so they were treated as "Don\'t Know": ' + ue.map(([v, n]) => '"' + escHTML(v) + '" (' + n + ')').join(', ') + '</p>';
+  if (r.dupIds.length) h += '<p class="warn">These ids appear more than once; the TCEQ portal needs a unique id per line: ' + r.dupIds.slice(0, 20).map(escHTML).join(', ') + '</p>';
+  if (r.tooMany) h += '<p class="warn">More than 9,998 lines: Form 20943 holds rows 12 to 10009. Split the paste or use the CSV for the SWIFT batch upload.</p>';
   if (r.out.some(o => o.generatedId)) h += '<p>Lines with no id got one (SL-00001 and up). The TCEQ portal needs a unique id per line.</p>';
-  h += '<button onclick="copyTCEQ()">Copy rows for Form 20943</button><button class="ghost" onclick="download(\'form-20943-rows.csv\', toDelimited([TCEQ_HEAD].concat(last.out.map(tceqRow)), \',\'), \'text/csv\')">Download CSV</button><button class="ghost" onclick="download(\'field-check-list.csv\', toDelimited([[\'Unique Service Line ID\',\'Street Number\',\'Street Name\',\'City\',\'Zip Code\']].concat(last.sample.map(o=>[o.id,o.stnum,o.stname,o.city,o.zip])), \',\'), \'text/csv\')">Download field check list</button>';
-  h += '<p class="fine" id="copied">Copy, then click cell B12 on the Detailed Inventory tab of Form 20943 and paste. The rows fill columns B through AA in the form\'s order. Columns R through AA are left blank for you.</p></div>';
-  h += '<h2>Field check list (' + r.sample.length + ' of ' + r.counts['Lead Status Unknown'] + ' unknown lines, seed ' + escHTML(opts().seed) + ')</h2><div class="scroll"><table><tr><th>ID</th><th>Address</th><th>System</th><th>Customer</th></tr>';
+  h += '<button onclick="copyTCEQ()">Copy rows for Form 20943 (B to P)</button><button class="ghost" onclick="download(\'form-20943-rows.csv\', toDelimited([TCEQ_HEAD].concat(last.out.map(tceqRow)), \',\'), \'text/csv\')">Download CSV</button><button class="ghost" onclick="download(\'spot-check-list.csv\', toDelimited([[\'Unique Service Line ID\',\'Street Number\',\'Street Name\',\'City\',\'Zip Code\']].concat(last.sample.map(o=>[o.id,o.stnum,o.stname,o.city,o.zip])), \',\'), \'text/csv\')">Download spot-check list</button>';
+  h += '<p class="fine" id="copied">Copy, then click cell B12 on the Detailed Inventory tab of Form 20943 and paste. The rows fill columns B through P; the form works out column Q (whole line) and the sample tier with its own formulas, so do not paste over them. The CSV download has all 26 columns, with column Q in the form\'s own terms, for checking or for the SWIFT batch upload, which takes the form\'s columns copied over one by one.</p><p class="fine">This tool does not decide what counts as evidence. TCEQ does. Review every line before you submit.</p></div>';
+  h += '<h2>Your spot-check list (' + r.sample.length + ' of ' + r.counts['Unknown'] + ' unknown lines, seed ' + escHTML(opts().seed) + ')</h2><p class="fine">A random pick from your unknown lines to dig up or inspect first. This is not the LCRI validation sample, which draws from non-lead lines under 40 CFR 141.84.</p><div class="scroll"><table><tr><th>ID</th><th>Address</th><th>System</th><th>Customer</th></tr>';
   r.sample.slice(0, 300).forEach(o => h += '<tr><td>' + escHTML(o.id) + '</td><td>' + escHTML((o.stnum + ' ' + o.stname).trim()) + '</td><td>' + escHTML(o.sys) + '</td><td>' + escHTML(o.cust) + '</td></tr>');
   h += '</table></div>';
   out.innerHTML = h; document.getElementById('res').focus();
 }
 function copyTCEQ() {
-  const text = toDelimited(last.out.map(tceqRow), '\t');
-  const done = () => { document.getElementById('copied').textContent = 'Copied ' + last.out.length + ' rows. Click cell B12 on the Detailed Inventory tab of Form 20943 and paste.'; };
+  const text = toDelimited(last.out.map(tceqRowBP), '\t');
+  const done = () => { document.getElementById('copied').textContent = 'Copied ' + last.out.length + ' rows (columns B to P). Click cell B12 on the Detailed Inventory tab of Form 20943 and paste. The form fills column Q and the sample tier itself.'; };
   if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, () => download('form-20943-rows.tsv', text, 'text/tab-separated-values'));
   else download('form-20943-rows.tsv', text, 'text/tab-separated-values');
 }
