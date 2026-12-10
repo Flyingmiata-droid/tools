@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="description" content="Free browser tool for small water systems: sort unknown service lines by the records you already have and pick a random field check list before the 2027 baseline.">
+<link rel="canonical" href="https://tools.kaufmanops.com/lead-line-screener.html">
+<meta property="og:title" content="Unknown Line Screener: sort your unknown service lines before the 2027 baseline">
+<meta property="og:description" content="Free browser tool for small water systems: sort unknown service lines by the records you already have and pick a random field check list before the 2027 baseline.">
+<meta property="og:url" content="https://tools.kaufmanops.com/lead-line-screener.html">
+<meta property="og:type" content="website">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/ah-400.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unknown Line Screener: sort your unknown service lines before the 2027 baseline</title>
+<style>
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/ah-400.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/ah-700.woff2) format("woff2")}
+
+  :root { --ink:#16202a; --muted:#5a6672; --line:#d5dbe1; --bg:#f6f8fa; --card:#fff; --a:#1f6f43; --b:#a86b00; --c:#2457a6; --d:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:16px/1.5 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:900px; margin:0 auto; padding:24px 16px 60px; }
+  h1 { font-size:1.55rem; margin:0 0 .3em; } h2 { font-size:1.1rem; margin:1.6em 0 .5em; }
+  p.lede { color:var(--muted); margin:0 0 1em; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin:12px 0; }
+  label { font-weight:600; display:block; margin:10px 0 4px; }
+  input, textarea, select { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; width:100%; background:#fff; }
+  textarea { min-height:140px; font-family:ui-monospace,Consolas,monospace; font-size:16px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+  button { font:inherit; font-weight:700; padding:10px 16px; border:0; border-radius:8px; background:var(--ink); color:#fff; cursor:pointer; margin-top:12px; }
+  button.ghost { background:#fff; color:var(--ink); border:1px solid var(--ink); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
+  .tile { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px; border-top:4px solid var(--muted); }
+  .tile b { font-size:1.6rem; display:block; } .tile span { font-size:.85rem; color:var(--muted); }
+  .A { border-top-color:var(--a); } .B { border-top-color:var(--b); } .C { border-top-color:var(--c); } .D { border-top-color:var(--d); }
+  table { width:100%; border-collapse:collapse; font-size:.85rem; background:#fff; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); }
+  .fine { font-size:.85rem; color:var(--muted); }
+  code { background:#eef1f4; padding:1px 4px; border-radius:4px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Unknown Line Screener</h1>
+  <p class="lede">For small water systems. Paste your service line list, set your lead ban date, and get each unknown line sorted by the evidence you already have, plus a random field-check list. Runs in your browser. Your data never leaves this page.</p>
+
+  <div class="card">
+    <strong>Why this exists.</strong> Utilities reported about 23.5 million service lines as unknown material in EPA's first national inventory data (Nov 2025). The LCRI baseline inventory is due November 1, 2027. Many state guides let a system classify a line as non-lead when its records show it was installed after the lead ban date, and EPA's 2026 inventory tips describe inspecting a sample of unknowns. This tool does the sorting; your state primacy agency decides what counts.
+  </div>
+
+  <h2>1. Settings</h2>
+  <div class="card grid">
+    <div><label for="ban">Lead ban date that applies to you</label><input id="ban" type="date" value="1988-06-19"><div class="fine">Default is the federal ban enforceable date (June 19, 1988). Your state or a local code may be earlier. Use the date your primacy agency accepts.</div></div>
+    <div><label for="buffer">Extra scrutiny window after ban (months)</label><input id="buffer" type="number" value="24" min="0"><div class="fine">Lines installed soon after a ban may still be old stock. Some states (for example Virginia) ask for spot checks on lines in the first 24 months.</div></div>
+    <div><label for="pct">Field check sample (% of unknowns)</label><input id="pct" type="number" value="5" min="0" max="100" step="0.5"></div>
+    <div><label for="minn">Field check minimum lines</label><input id="minn" type="number" value="5" min="0"></div>
+    <div><label for="seed">Random seed (keep it to reproduce the list)</label><input id="seed" type="number" value="2027"></div>
+  </div>
+
+  <h2>2. Your service lines</h2>
+  <div class="card">
+    <div class="fine">CSV with a header row. Columns used: <code>id</code>, <code>address</code>, <code>material</code> (lead, galvanized, copper, plastic, unknown, or blank), <code>install_year</code> or <code>install_date</code> (from tap cards or work orders), <code>build_year</code> (house or building year from the county appraisal district). Extra columns are kept.</div>
+    <label for="file">Upload a CSV</label><input id="file" type="file" accept=".csv,text/csv">
+    <label for="csv">or paste it here</label>
+    <textarea id="csv" placeholder="id,address,material,install_year,build_year"></textarea>
+    <button onclick="loadSample()" class="ghost" type="button">Load sample data</button>
+    <button onclick="run()" type="button">Sort my lines</button>
+  </div>
+
+  <div id="out"></div>
+
+  <p class="fine">General tool built from public EPA and state guidance. It does not classify anything for you on the record; each class is a starting point to bring to your primacy agency (in Texas, TCEQ). Galvanized lines that are or ever were downstream of lead have their own rules; this tool flags them, it does not resolve them. Open source. Version 0, 2026-12-10.</p>
+</main>
+<footer style="max-width:900px;margin:0 auto;padding:0 16px 40px;font-size:.85rem;color:#5b5b5b"><a href="./">All tools</a> &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a> &middot; Run by Nick Kaufman, NPK Capital LLC, PO Box 1734, Georgetown TX 78627 &middot; <a href="mailto:nick@kaufmanops.com">nick@kaufmanops.com</a></footer>
+
+<script>
+/* LOGIC START */
+function parseCSV(text) {
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) {
+      if (ch === '"' && text[i + 1] === '"') { cur += '"'; i++; }
+      else if (ch === '"') q = false;
+      else cur += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(cur); cur = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur); cur = '';
+      if (row.some(c => c.trim() !== '')) rows.push(row);
+      row = [];
+    } else cur += ch;
+  }
+  row.push(cur); if (row.some(c => c.trim() !== '')) rows.push(row);
+  if (!rows.length) return [];
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  return rows.slice(1).map(r => { const o = {}; head.forEach((h, j) => o[h] = (r[j] || '').trim()); return o; });
+}
+
+function toDate(rec) {
+  if (rec.install_date) { const d = new Date(rec.install_date); if (!isNaN(d)) return { d, exact: true }; }
+  if (rec.install_year && /^\d{4}$/.test(rec.install_year)) return { d: new Date(+rec.install_year, 0, 1), exact: false, year: +rec.install_year };
+  return null;
+}
+
+const CLASSES = {
+  KNOWN_LEAD: { code: 'D', name: 'Known lead or galvanized: replacement list' },
+  KNOWN_NONLEAD: { code: 'A', name: 'Known non-lead (material on record)' },
+  RECORD_POST_BAN: { code: 'A', name: 'Non-lead candidate: install record after ban window' },
+  RECORD_IN_WINDOW: { code: 'B', name: 'Install record inside the scrutiny window: spot check' },
+  RECORD_BAN_YEAR: { code: 'B', name: 'Install year equals ban year: date unclear, check record' },
+  BUILD_YEAR_ONLY: { code: 'C', name: 'Only building year after ban: ask your state if accepted' },
+  BUILD_IN_WINDOW: { code: 'B', name: 'Building year inside the scrutiny window: field check' },
+  PRE_BAN: { code: 'D', name: 'Unknown, installed or built before ban: priority field check' },
+  NO_DATE: { code: 'D', name: 'Unknown, no dates: field check' }
+};
+
+function classify(rec, banDate, bufferMonths) {
+  const m = (rec.material || '').toLowerCase();
+  if (m.includes('lead') && !m.includes('non')) return 'KNOWN_LEAD';
+  if (m.includes('galv')) return 'KNOWN_LEAD';
+  if (m && m !== 'unknown' && !m.includes('unk')) return 'KNOWN_NONLEAD';
+  const windowEnd = new Date(banDate); windowEnd.setMonth(windowEnd.getMonth() + bufferMonths);
+  const inst = toDate(rec);
+  if (inst) {
+    if (!inst.exact && inst.year === banDate.getFullYear()) return 'RECORD_BAN_YEAR';
+    if (!inst.exact && inst.year < banDate.getFullYear()) return 'PRE_BAN';
+    if (inst.exact && inst.d < banDate) return 'PRE_BAN';
+    const cmp = inst.exact ? inst.d : new Date(inst.year, 0, 1);
+    if (cmp >= windowEnd) return 'RECORD_POST_BAN';
+    return 'RECORD_IN_WINDOW';
+  }
+  const by = /^\d{4}$/.test(rec.build_year || '') ? +rec.build_year : null;
+  if (by !== null) {
+    if (by > windowEnd.getFullYear()) return 'BUILD_YEAR_ONLY';
+    if (by >= banDate.getFullYear()) return 'BUILD_IN_WINDOW';
+    return 'PRE_BAN';
+  }
+  return 'NO_DATE';
+}
+
+function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+
+function pickSample(list, pct, minN, seed) {
+  const n = Math.min(list.length, Math.max(minN, Math.ceil(list.length * pct / 100)));
+  const r = rng(seed), arr = list.slice();
+  for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+  return arr.slice(0, n);
+}
+
+function screen(records, opts) {
+  const ban = new Date(opts.ban + 'T00:00:00');
+  const out = records.map(r => ({ ...r, screen_class: classify(r, ban, opts.buffer) }));
+  const counts = {}; for (const k in CLASSES) counts[k] = 0;
+  out.forEach(r => counts[r.screen_class]++);
+  const unknownPool = out.filter(r => ['RECORD_IN_WINDOW', 'RECORD_BAN_YEAR', 'BUILD_YEAR_ONLY', 'BUILD_IN_WINDOW', 'PRE_BAN', 'NO_DATE'].includes(r.screen_class));
+  const sample = pickSample(unknownPool, opts.pct, opts.minN, opts.seed);
+  const sampleIds = new Set(sample.map(r => r.id));
+  out.forEach(r => r.field_check = sampleIds.has(r.id) ? 'yes' : '');
+  return { out, counts, sample, unknownPool };
+}
+/* LOGIC END */
+
+function opts() {
+  return { ban: document.getElementById('ban').value, buffer: +document.getElementById('buffer').value, pct: +document.getElementById('pct').value, minN: +document.getElementById('minn').value, seed: +document.getElementById('seed').value };
+}
+
+function toCSV(rows) {
+  if (!rows.length) return '';
+  const cols = Object.keys(rows[0]);
+  const esc = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  return [cols.join(','), ...rows.map(r => cols.map(c => esc(r[c] ?? '')).join(','))].join('\n');
+}
+
+function download(name, text) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' }));
+  a.download = name; a.click();
+}
+
+let last = null;
+function run() {
+  const recs = parseCSV(document.getElementById('csv').value);
+  if (!recs.length) { document.getElementById('out').innerHTML = '<div class="card">No rows found. Check the header row.</div>'; return; }
+  recs.forEach((r, i) => { if (!r.id) r.id = 'row' + (i + 1); });
+  last = screen(recs, opts());
+  let html = '<h2>3. Results</h2><div class="tiles">';
+  for (const k in CLASSES) html += '<div class="tile ' + CLASSES[k].code + '"><b>' + last.counts[k] + '</b><span>' + CLASSES[k].name + '</span></div>';
+  html += '</div><div class="card"><strong>' + last.unknownPool.length + '</strong> lines still need evidence. Field check list: <strong>' + last.sample.length + '</strong> lines, picked at random (seed ' + opts().seed + ').';
+  html += '<br><button onclick="download(\'screened-lines.csv\', toCSV(last.out))">Download all lines with class</button> <button class="ghost" onclick="download(\'field-check-list.csv\', toCSV(last.sample.map(r=>({...r, screen_class: r.screen_class}))))">Download field check list</button></div>';
+  html += '<h2>Field check list</h2><table><tr><th>id</th><th>address</th><th>class</th></tr>';
+  last.sample.slice(0, 200).forEach(r => html += '<tr><td>' + r.id + '</td><td>' + (r.address || '') + '</td><td>' + CLASSES[r.screen_class].name + '</td></tr>');
+  html += '</table>';
+  document.getElementById('out').innerHTML = html;
+}
+
+document.getElementById('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader(); rd.onload = () => { document.getElementById('csv').value = rd.result; }; rd.readAsText(f);
+});
+
+function loadSample() {
+  const lines = ['id,address,material,install_year,build_year'];
+  const streets = ['Oak', 'Elm', 'Main', 'Pecan', 'Mesquite', 'Bluebonnet', 'Live Oak', 'Cedar'];
+  const r = rng(42);
+  for (let i = 1; i <= 120; i++) {
+    const st = streets[Math.floor(r() * streets.length)], num = 100 + Math.floor(r() * 900);
+    const roll = r();
+    let mat = 'unknown', inst = '', build = '';
+    if (roll < 0.15) mat = 'copper';
+    else if (roll < 0.2) mat = 'galvanized';
+    else if (roll < 0.45) inst = String(1950 + Math.floor(r() * 70));
+    else if (roll < 0.8) build = String(1935 + Math.floor(r() * 85));
+    lines.push(['SL' + i, num + ' ' + st + ' St', mat, inst, build].join(','));
+  }
+  document.getElementById('csv').value = lines.join('\n');
+}
+</script>
+</body>
+</html>
